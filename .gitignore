@@ -1,0 +1,38 @@
+# Evidence and samples: never commit
+Evidence/**
+!Evidence/README.md
+*.pcap
+*.pcapng
+*.mem
+*.vmem
+*.raw
+*.dmp
+*.E01
+*.ex01
+*.dd
+*.img
+*.vhd
+*.vhdx
+*.vmdk
+*.ova
+*.eml
+*.msg
+*.evtx
+*.zip
+*.7z
+*.rar
+
+# Secrets
+.env
+*.env
+*.key
+*.pem
+secrets*
+
+# OS / editors
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.ipynb_checkpoints/
+__pycache__/
