@@ -1,0 +1,957 @@
+# MITRE ATT&CK Detection Coverage
+
+222 techniques across 14 tactics (Enterprise matrix, pre-v20 layout). Each one has a short description plus three steps: which **logs** catch it, what to **look for**, and how to **test** it in the lab. Tick a technique once your detection fires on the test. Some techniques appear under more than one tactic on purpose.
+
+**Start with:** Execution, Persistence, Credential Access, Lateral Movement, Command and Control.
+
+**Safety:** run offensive tests (Atomic Red Team, Responder, credential dumping) only in your isolated lab.
+
+**Note:** ATT&CK v20 renamed and split some techniques (Defense Evasion especially). Use current IDs from attack.mitre.org in Sigma rule `tags`.
+
+| Tactic | Covered |
+| --- | --- |
+| [Reconnaissance](#reconnaissance) | 0 / 10 |
+| [Resource Development](#resource-development) | 0 / 7 |
+| [Initial Access](#initial-access) | 0 / 9 |
+| [Execution](#execution) | 0 / 12 |
+| [Persistence](#persistence) | 0 / 19 |
+| [Privilege Escalation](#privilege-escalation) | 0 / 13 |
+| [Defense Evasion](#defense-evasion) | 0 / 42 |
+| [Credential Access](#credential-access) | 0 / 16 |
+| [Discovery](#discovery) | 0 / 30 |
+| [Lateral Movement](#lateral-movement) | 0 / 9 |
+| [Collection](#collection) | 0 / 17 |
+| [Command and Control](#command-and-control) | 0 / 16 |
+| [Exfiltration](#exfiltration) | 0 / 9 |
+| [Impact](#impact) | 0 / 13 |
+| **Total** | **0 / 222** |
+
+## Reconnaissance
+
+- [ ] **T1595 Active Scanning**: Attacker scans your IPs, ports or web apps to find targets.
+  - **Logs:** Firewall, IDS (Suricata/Zeek), web server logs
+  - **Look for:** One source hitting many ports or hosts, scanner user-agents (Nmap, Nuclei, masscan)
+  - **Test:** Run nmap against a lab VM and confirm the IDS/firewall alert fires
+- [ ] **T1592 Gather Victim Host Information**: Attacker collects details about your hosts (OS, software, hardware).
+  - **Logs:** Web logs, threat intel
+  - **Look for:** Fingerprinting requests, odd user-agents probing versions
+  - **Test:** Pre-compromise: no endpoint test. Practice by reviewing your own external exposure (Shodan, DNS, public sites).
+- [ ] **T1589 Gather Victim Identity Information**: Attacker collects employee names, emails and leaked credentials.
+  - **Logs:** Threat intel, breach monitoring, mail logs
+  - **Look for:** Your domain in breach dumps, bursts of mail to guessed addresses
+  - **Test:** Pre-compromise: no endpoint test. Practice by reviewing your own external exposure (Shodan, DNS, public sites).
+- [ ] **T1590 Gather Victim Network Information**: Attacker maps your domains, IP ranges, DNS and network layout.
+  - **Logs:** DNS logs, threat intel
+  - **Look for:** Zone-transfer attempts, mass DNS lookups of your subdomains
+  - **Test:** Pre-compromise: no endpoint test. Practice by reviewing your own external exposure (Shodan, DNS, public sites).
+- [ ] **T1591 Gather Victim Org Information**: Attacker researches org structure, roles, vendors and business tempo.
+  - **Logs:** Threat intel, social media monitoring
+  - **Look for:** Unusual scraping of staff pages, fake recruiter contact
+  - **Test:** Pre-compromise: no endpoint test. Practice by reviewing your own external exposure (Shodan, DNS, public sites).
+- [ ] **T1598 Phishing for Information**: Phishing aimed at stealing info or credentials, not dropping malware.
+  - **Logs:** Email gateway, proxy, user reports
+  - **Look for:** Credential-harvest links, look-alike login pages, spoofed senders
+  - **Test:** Send a GoPhish test to a lab mailbox and confirm the gateway or SIEM flags it
+- [ ] **T1597 Search Closed Sources**: Attacker buys or pulls data from paid or private sources (dark web, threat feeds).
+  - **Logs:** Threat intel / dark web monitoring
+  - **Look for:** Your org, creds or data listed for sale
+  - **Test:** Pre-compromise: no endpoint test. Practice by reviewing your own external exposure (Shodan, DNS, public sites).
+- [ ] **T1596 Search Open Technical Databases**: Attacker uses Shodan, Censys, WHOIS, cert transparency to profile you.
+  - **Logs:** Threat intel, CT log monitoring
+  - **Look for:** Exposed services and certs you didn't know about
+  - **Test:** Pre-compromise: no endpoint test. Practice by reviewing your own external exposure (Shodan, DNS, public sites).
+- [ ] **T1593 Search Open Websites/Domains**: Attacker mines social media, search engines and code repos.
+  - **Logs:** Threat intel, GitHub secret scanning
+  - **Look for:** Leaked keys or internal info on public sites
+  - **Test:** Pre-compromise: no endpoint test. Practice by reviewing your own external exposure (Shodan, DNS, public sites).
+- [ ] **T1594 Search Victim-Owned Websites**: Attacker crawls your own websites for names, emails and tech stack.
+  - **Logs:** Web server / WAF logs
+  - **Look for:** Crawlers walking every page, requests for robots.txt and hidden paths
+  - **Test:** Run a crawler (e.g. wget -r) against a lab site and review the logs
+
+## Resource Development
+
+- [ ] **T1583 Acquire Infrastructure**: Attacker buys domains, servers or cloud accounts for the attack.
+  - **Logs:** Threat intel, new-domain feeds
+  - **Look for:** Newly registered look-alike domains of your brand
+  - **Test:** Pre-compromise: no endpoint test. Practice by reviewing your own external exposure (Shodan, DNS, public sites).
+- [ ] **T1586 Compromise Accounts**: Attacker takes over existing email or social accounts to use in attacks.
+  - **Logs:** Threat intel, mail logs
+  - **Look for:** Mail from trusted partners with odd links or reply-to changes
+  - **Test:** Pre-compromise: no endpoint test. Practice by reviewing your own external exposure (Shodan, DNS, public sites).
+- [ ] **T1584 Compromise Infrastructure**: Attacker hijacks third-party servers or domains to stage attacks.
+  - **Logs:** Threat intel, proxy logs
+  - **Look for:** Known-good domains suddenly serving malware
+  - **Test:** Pre-compromise: no endpoint test. Practice by reviewing your own external exposure (Shodan, DNS, public sites).
+- [ ] **T1587 Develop Capabilities**: Attacker builds their own malware, exploits or certificates.
+  - **Logs:** Threat intel
+  - **Look for:** New malware families or self-signed certs tied to campaigns
+  - **Test:** Pre-compromise: no endpoint test. Practice by reviewing your own external exposure (Shodan, DNS, public sites).
+- [ ] **T1585 Establish Accounts**: Attacker creates fake personas or accounts for social engineering.
+  - **Logs:** Threat intel, HR/recruiting reports
+  - **Look for:** Fake profiles contacting your staff
+  - **Test:** Pre-compromise: no endpoint test. Practice by reviewing your own external exposure (Shodan, DNS, public sites).
+- [ ] **T1588 Obtain Capabilities**: Attacker buys or steals tools, exploits or code-signing certs.
+  - **Logs:** Threat intel, cert monitoring
+  - **Look for:** Known offensive tools or stolen certs seen in your environment
+  - **Test:** Pre-compromise: no endpoint test. Practice by reviewing your own external exposure (Shodan, DNS, public sites).
+- [ ] **T1608 Stage Capabilities**: Attacker uploads payloads or tools to their infrastructure before use.
+  - **Logs:** Threat intel, proxy logs
+  - **Look for:** Downloads from paste sites or file-sharing linked to campaigns
+  - **Test:** Pre-compromise: no endpoint test. Practice by reviewing your own external exposure (Shodan, DNS, public sites).
+
+## Initial Access
+
+- [ ] **T1189 Drive-by Compromise**: User visits a malicious or hacked website that delivers an exploit.
+  - **Logs:** Proxy, DNS, EDR, browser process logs
+  - **Look for:** Browser spawning shells or writing executables right after a web visit
+  - **Test:** Open a test page in the lab browser that downloads an EICAR file and check alerts
+- [ ] **T1190 Exploit Public-Facing Application**: Attacker exploits a bug in an internet-facing app (web, VPN, mail).
+  - **Logs:** WAF, web server, app logs, EDR on server
+  - **Look for:** Exploit payloads in requests, web server spawning cmd/powershell/bash
+  - **Test:** Run a vulnerable app (DVWA) in the lab, exploit it, and confirm the web-shell child process alert
+- [ ] **T1133 External Remote Services**: Attacker logs in through VPN, RDP, Citrix or SSH exposed to the internet.
+  - **Logs:** VPN, RDP (4624 type 10), SSH auth logs
+  - **Look for:** Logins from new countries, odd hours, impossible travel
+  - **Test:** Log in to a lab VPN/SSH from a new IP and confirm the anomaly rule
+- [ ] **T1200 Hardware Additions**: Attacker plugs a rogue device (USB, network implant) into your network.
+  - **Logs:** USB/PnP logs (Event 6416), NAC, DHCP
+  - **Look for:** New unknown devices or MAC addresses
+  - **Test:** Plug a USB drive into the lab VM and find the 6416 / Sysmon event
+- [ ] **T1566 Phishing**: Malicious email with attachment or link to get initial access.
+  - **Logs:** Email gateway, Office/EDR logs, proxy
+  - **Look for:** Office apps spawning scripts, macro execution, clicks to new domains
+  - **Test:** Send a test macro doc to a lab mailbox and trace the alert chain
+- [ ] **T1091 Replication Through Removable Media**: Malware spreads via USB drives (autorun or user click).
+  - **Logs:** USB logs, Sysmon process events
+  - **Look for:** Executables run from removable drive letters
+  - **Test:** Run a harmless exe from a USB in the lab and detect execution from E:\
+- [ ] **T1195 Supply Chain Compromise**: Attacker tampers with software or hardware before you get it.
+  - **Logs:** Software inventory, EDR, hash checks
+  - **Look for:** Unsigned or hash-mismatched updates, new outbound calls from trusted apps
+  - **Test:** Compare file hashes of a lab app against the vendor's published hashes
+- [ ] **T1199 Trusted Relationship**: Attacker uses a partner's or MSP's access to reach you.
+  - **Logs:** VPN, IAM, third-party access logs
+  - **Look for:** Vendor accounts active outside contract hours or touching new systems
+  - **Test:** Review a lab vendor account's logins and build an off-hours alert
+- [ ] **T1078 Valid Accounts**: Attacker logs in with real stolen credentials.
+  - **Logs:** Auth logs (4624/4625), Entra ID / IdP sign-ins
+  - **Look for:** Logins from new hosts or locations, dormant accounts waking up
+  - **Test:** Log in to a lab VM with a dormant test account and confirm the alert
+
+## Execution
+
+- [ ] **T1059 Command and Scripting Interpreter**: Attacker runs commands via PowerShell, cmd, bash, Python, etc.
+  - **Logs:** Sysmon 1, PowerShell 4104 script block, auditd
+  - **Look for:** Encoded commands (-enc), download cradles, scripts from Office or temp folders
+  - **Test:** Run an Atomic Red Team T1059.001 test and find the 4104 event
+- [ ] **T1609 Container Administration Command**: Attacker runs commands inside containers via docker exec or kubectl exec.
+  - **Logs:** Docker/Kubernetes audit logs
+  - **Look for:** exec into production containers by unusual users
+  - **Test:** Run kubectl exec into a lab pod and find it in the audit log
+- [ ] **T1610 Deploy Container**: Attacker launches a new container to run code or evade defenses.
+  - **Logs:** Docker/K8s audit logs
+  - **Look for:** New containers from unknown images or privileged mode
+  - **Test:** Start a privileged container in the lab and alert on it
+- [ ] **T1203 Exploitation for Client Execution**: Exploit in a client app (browser, Office, PDF reader) runs attacker code.
+  - **Logs:** EDR, Sysmon 1
+  - **Look for:** Office/PDF/browser spawning cmd, powershell or rundll32
+  - **Test:** Simulate with a test doc that launches calc and catch the parent-child chain
+- [ ] **T1559 Inter-Process Communication**: Code runs via COM, DDE or other IPC mechanisms.
+  - **Logs:** Sysmon 1, Office logs
+  - **Look for:** Office spawning processes via DDE, unusual COM object use
+  - **Test:** Open a DDE test doc in the lab and detect the child process
+- [ ] **T1106 Native API**: Malware calls OS APIs directly to run or hide actions.
+  - **Logs:** EDR API telemetry
+  - **Look for:** Suspicious API sequences (VirtualAlloc + CreateRemoteThread)
+  - **Test:** Review EDR telemetry while running a lab sample in FlareVM
+- [ ] **T1053 Scheduled Task/Job**: Attacker creates scheduled tasks, cron jobs or at jobs to run code.
+  - **Logs:** Event 4698, Sysmon 1 (schtasks), cron logs
+  - **Look for:** New tasks running from temp/AppData or with encoded commands
+  - **Test:** Create a schtasks job in the lab and confirm the 4698 alert
+- [ ] **T1129 Shared Modules**: Malware loads malicious DLLs or shared libraries to run code.
+  - **Logs:** Sysmon 7 (image load)
+  - **Look for:** DLLs loaded from user-writable paths
+  - **Test:** Load a test DLL from Temp in the lab and find the Sysmon 7 event
+- [ ] **T1072 Software Deployment Tools**: Attacker abuses SCCM, PDQ, Intune etc. to push code to many hosts.
+  - **Logs:** Deployment tool logs, EDR
+  - **Look for:** Unscheduled deployments, new packages by unusual admins
+  - **Test:** Push a test package with a lab deployment tool and log the event
+- [ ] **T1569 System Services**: Attacker runs code via service execution (sc.exe, PsExec, launchctl).
+  - **Logs:** Event 7045, Sysmon 1
+  - **Look for:** New services with odd paths, PsExec-style service names
+  - **Test:** Create a service with sc.exe in the lab and alert on 7045
+- [ ] **T1204 User Execution**: User is tricked into opening a file or link that runs malware.
+  - **Logs:** Sysmon 1, EDR, proxy
+  - **Look for:** Executables run from Downloads or email attachment folders
+  - **Test:** Run a benign exe from Downloads in the lab and detect it
+- [ ] **T1047 Windows Management Instrumentation**: Attacker uses WMI to run commands locally or remotely.
+  - **Logs:** Sysmon 1, WMI-Activity logs
+  - **Look for:** wmiprvse.exe spawning shells, wmic process call create
+  - **Test:** Run wmic process call create notepad in the lab and catch it
+
+## Persistence
+
+- [ ] **T1098 Account Manipulation**: Attacker changes accounts (adds groups, keys, permissions) to keep access.
+  - **Logs:** Events 4728/4732/4756, cloud IAM logs
+  - **Look for:** Users added to admin groups, new SSH keys or app credentials
+  - **Test:** Add a test user to Domain Admins in the lab and alert on 4728
+- [ ] **T1197 BITS Jobs**: Attacker uses Windows BITS to download or run code persistently.
+  - **Logs:** Bits-Client logs, Sysmon 1 (bitsadmin)
+  - **Look for:** bitsadmin /transfer to unknown URLs
+  - **Test:** Run a bitsadmin download in the lab and detect it
+- [ ] **T1547 Boot or Logon Autostart Execution**: Code runs at boot or logon via Run keys, startup folder, etc.
+  - **Logs:** Sysmon 13 (registry), Sysmon 11 (file)
+  - **Look for:** New Run/RunOnce values, files dropped in Startup
+  - **Test:** Add a Run key in the lab and alert on Sysmon 13
+- [ ] **T1037 Boot or Logon Initialization Scripts**: Logon scripts run attacker code when users log in.
+  - **Logs:** Registry and GPO change logs
+  - **Look for:** Changes to UserInitMprLogonScript or GPO logon scripts
+  - **Test:** Set a logon script in the lab and find the registry event
+- [ ] **T1176 Browser Extensions**: Malicious browser extension installed to keep access or steal data.
+  - **Logs:** EDR file events, browser policy logs
+  - **Look for:** New extensions outside the approved list
+  - **Test:** Install a test extension in the lab browser and inventory it
+- [ ] **T1554 Compromise Client Software Binary**: Attacker replaces or patches a legit app binary with a backdoored one.
+  - **Logs:** File integrity monitoring, hash checks
+  - **Look for:** Hash changes to signed app binaries
+  - **Test:** Modify a lab binary and confirm FIM (Wazuh) alerts
+- [ ] **T1136 Create Account**: Attacker creates a new local, domain or cloud account.
+  - **Logs:** Event 4720, cloud IAM logs
+  - **Look for:** New accounts outside normal provisioning
+  - **Test:** Create a local user with net user /add in the lab and alert on 4720
+- [ ] **T1543 Create or Modify System Process**: Attacker creates or edits services/daemons to run code.
+  - **Logs:** Event 7045/4697, systemd logs
+  - **Look for:** New services from user paths, modified service binaries
+  - **Test:** Install a test service in the lab and alert on 7045
+- [ ] **T1546 Event Triggered Execution**: Code runs when an event fires (WMI subscription, IFEO, accessibility features).
+  - **Logs:** Sysmon 19-21 (WMI), Sysmon 13
+  - **Look for:** New WMI event subscriptions, IFEO debugger keys
+  - **Test:** Create a WMI subscription in the lab (Atomic T1546.003) and catch Sysmon 19-21
+- [ ] **T1133 External Remote Services**: Attacker logs in through VPN, RDP, Citrix or SSH exposed to the internet.
+  - **Logs:** VPN, RDP (4624 type 10), SSH auth logs
+  - **Look for:** Logins from new countries, odd hours, impossible travel
+  - **Test:** Log in to a lab VPN/SSH from a new IP and confirm the anomaly rule
+- [ ] **T1574 Hijack Execution Flow**: Attacker makes a legit program load their code (DLL hijacking, PATH tricks).
+  - **Logs:** Sysmon 7, Sysmon 11
+  - **Look for:** Signed apps loading DLLs from odd folders
+  - **Test:** Place a test DLL next to a lab app (Atomic T1574.002) and detect the load
+- [ ] **T1525 Implant Internal Image**: Attacker backdoors cloud or container images used to launch systems.
+  - **Logs:** Container registry and cloud audit logs
+  - **Look for:** Image pushes by unusual users, changed base images
+  - **Test:** Push a modified image to a lab registry and alert on it
+- [ ] **T1556 Modify Authentication Process**: Attacker tampers with login components to capture or bypass auth.
+  - **Logs:** Sysmon 13, LSA config changes, IdP logs
+  - **Look for:** New password filters, changes to LSA packages or MFA settings
+  - **Test:** Review LSA registry keys on a lab DC and alert on changes
+- [ ] **T1137 Office Application Startup**: Malicious Office add-ins, templates or macros load at startup.
+  - **Logs:** Sysmon 11/13, Office logs
+  - **Look for:** New files in Office startup/template folders
+  - **Test:** Drop a test template in the lab's Office startup folder and detect it
+- [ ] **T1542 Pre-OS Boot**: Attacker infects firmware or bootloader to persist below the OS.
+  - **Logs:** Secure Boot/UEFI logs, firmware integrity checks
+  - **Look for:** Secure Boot disabled, bootloader changes
+  - **Test:** Check Secure Boot state on lab VMs and log any change
+- [ ] **T1053 Scheduled Task/Job**: Attacker creates scheduled tasks, cron jobs or at jobs to run code.
+  - **Logs:** Event 4698, Sysmon 1 (schtasks), cron logs
+  - **Look for:** New tasks running from temp/AppData or with encoded commands
+  - **Test:** Create a schtasks job in the lab and confirm the 4698 alert
+- [ ] **T1505 Server Software Component**: Attacker installs web shells or malicious server modules.
+  - **Logs:** Web server logs, Sysmon 11, EDR
+  - **Look for:** New script files in web roots, w3wp/httpd spawning shells
+  - **Test:** Drop a harmless test file in a lab web root and alert on it
+- [ ] **T1205 Traffic Signaling**: Hidden trigger (port knocking, magic packet) opens a backdoor.
+  - **Logs:** Firewall, Zeek, netflow
+  - **Look for:** Odd sequences of connection attempts before a port opens
+  - **Test:** Review Zeek conn logs for repeated short attempts in a lab capture
+- [ ] **T1078 Valid Accounts**: Attacker logs in with real stolen credentials.
+  - **Logs:** Auth logs (4624/4625), Entra ID / IdP sign-ins
+  - **Look for:** Logins from new hosts or locations, dormant accounts waking up
+  - **Test:** Log in to a lab VM with a dormant test account and confirm the alert
+
+## Privilege Escalation
+
+- [ ] **T1548 Abuse Elevation Control Mechanism**: Attacker bypasses UAC or abuses sudo/setuid to gain higher rights.
+  - **Logs:** Sysmon 1/13, auditd (sudo)
+  - **Look for:** UAC bypass registry keys, auto-elevated binaries spawning shells
+  - **Test:** Run Atomic T1548.002 (UAC bypass) in the lab and find the registry event
+- [ ] **T1134 Access Token Manipulation**: Attacker steals or forges Windows tokens to act as another user.
+  - **Logs:** Event 4624 type 9, EDR
+  - **Look for:** runas /netonly, processes running as SYSTEM from user context
+  - **Test:** Run a token test from Atomic T1134 in the lab and review EDR
+- [ ] **T1547 Boot or Logon Autostart Execution**: Code runs at boot or logon via Run keys, startup folder, etc.
+  - **Logs:** Sysmon 13 (registry), Sysmon 11 (file)
+  - **Look for:** New Run/RunOnce values, files dropped in Startup
+  - **Test:** Add a Run key in the lab and alert on Sysmon 13
+- [ ] **T1037 Boot or Logon Initialization Scripts**: Logon scripts run attacker code when users log in.
+  - **Logs:** Registry and GPO change logs
+  - **Look for:** Changes to UserInitMprLogonScript or GPO logon scripts
+  - **Test:** Set a logon script in the lab and find the registry event
+- [ ] **T1543 Create or Modify System Process**: Attacker creates or edits services/daemons to run code.
+  - **Logs:** Event 7045/4697, systemd logs
+  - **Look for:** New services from user paths, modified service binaries
+  - **Test:** Install a test service in the lab and alert on 7045
+- [ ] **T1484 Domain Policy Modification**: Attacker changes GPOs or domain trust settings to spread or escalate.
+  - **Logs:** Event 5136/5137, GPO audit
+  - **Look for:** GPO edits by non-admins or outside change windows
+  - **Test:** Edit a GPO on the lab DC and alert on 5136
+- [ ] **T1611 Escape to Host**: Attacker breaks out of a container to the host.
+  - **Logs:** Container runtime and host EDR logs
+  - **Look for:** Privileged containers mounting host paths, nsenter use
+  - **Test:** Run a privileged container that mounts / in the lab and alert on it
+- [ ] **T1546 Event Triggered Execution**: Code runs when an event fires (WMI subscription, IFEO, accessibility features).
+  - **Logs:** Sysmon 19-21 (WMI), Sysmon 13
+  - **Look for:** New WMI event subscriptions, IFEO debugger keys
+  - **Test:** Create a WMI subscription in the lab (Atomic T1546.003) and catch Sysmon 19-21
+- [ ] **T1068 Exploitation for Privilege Escalation**: Attacker exploits a bug (often kernel or driver) to get admin/SYSTEM.
+  - **Logs:** EDR, Sysmon 6 (driver load)
+  - **Look for:** Low-priv processes suddenly running as SYSTEM, vulnerable drivers loading
+  - **Test:** Check lab hosts for known vulnerable drivers and alert on Sysmon 6
+- [ ] **T1574 Hijack Execution Flow**: Attacker makes a legit program load their code (DLL hijacking, PATH tricks).
+  - **Logs:** Sysmon 7, Sysmon 11
+  - **Look for:** Signed apps loading DLLs from odd folders
+  - **Test:** Place a test DLL next to a lab app (Atomic T1574.002) and detect the load
+- [ ] **T1055 Process Injection**: Attacker injects code into another process's memory.
+  - **Logs:** Sysmon 8 (CreateRemoteThread), Sysmon 10, EDR
+  - **Look for:** Remote threads into lsass, explorer or svchost from odd processes
+  - **Test:** Run Atomic T1055 in the lab and find Sysmon 8/10
+- [ ] **T1053 Scheduled Task/Job**: Attacker creates scheduled tasks, cron jobs or at jobs to run code.
+  - **Logs:** Event 4698, Sysmon 1 (schtasks), cron logs
+  - **Look for:** New tasks running from temp/AppData or with encoded commands
+  - **Test:** Create a schtasks job in the lab and confirm the 4698 alert
+- [ ] **T1078 Valid Accounts**: Attacker logs in with real stolen credentials.
+  - **Logs:** Auth logs (4624/4625), Entra ID / IdP sign-ins
+  - **Look for:** Logins from new hosts or locations, dormant accounts waking up
+  - **Test:** Log in to a lab VM with a dormant test account and confirm the alert
+
+## Defense Evasion
+
+- [ ] **T1548 Abuse Elevation Control Mechanism**: Attacker bypasses UAC or abuses sudo/setuid to gain higher rights.
+  - **Logs:** Sysmon 1/13, auditd (sudo)
+  - **Look for:** UAC bypass registry keys, auto-elevated binaries spawning shells
+  - **Test:** Run Atomic T1548.002 (UAC bypass) in the lab and find the registry event
+- [ ] **T1134 Access Token Manipulation**: Attacker steals or forges Windows tokens to act as another user.
+  - **Logs:** Event 4624 type 9, EDR
+  - **Look for:** runas /netonly, processes running as SYSTEM from user context
+  - **Test:** Run a token test from Atomic T1134 in the lab and review EDR
+- [ ] **T1197 BITS Jobs**: Attacker uses Windows BITS to download or run code persistently.
+  - **Logs:** Bits-Client logs, Sysmon 1 (bitsadmin)
+  - **Look for:** bitsadmin /transfer to unknown URLs
+  - **Test:** Run a bitsadmin download in the lab and detect it
+- [ ] **T1612 Build Image on Host**: Attacker builds a container image on the host to avoid image scanning.
+  - **Logs:** Docker/K8s audit logs
+  - **Look for:** docker build from unusual users or remote Dockerfiles
+  - **Test:** Build a test image in the lab and alert on it
+- [ ] **T1622 Debugger Evasion**: Malware checks for debuggers and changes behavior to avoid analysis.
+  - **Logs:** Sandbox / malware analysis reports
+  - **Look for:** IsDebuggerPresent and timing checks in sample analysis
+  - **Test:** Analyze a sample in FlareVM and note anti-debug checks
+- [ ] **T1140 Deobfuscate/Decode Files or Information**: Attacker decodes hidden payloads on the host (certutil, base64).
+  - **Logs:** Sysmon 1, PowerShell 4104
+  - **Look for:** certutil -decode, FromBase64String in scripts
+  - **Test:** Run certutil -decode on a test file in the lab and alert
+- [ ] **T1610 Deploy Container**: Attacker launches a new container to run code or evade defenses.
+  - **Logs:** Docker/K8s audit logs
+  - **Look for:** New containers from unknown images or privileged mode
+  - **Test:** Start a privileged container in the lab and alert on it
+- [ ] **T1006 Direct Volume Access**: Attacker reads the raw disk to bypass file locks and audits.
+  - **Logs:** EDR, Sysmon 9 (RawAccessRead)
+  - **Look for:** Non-backup tools opening \\.\PhysicalDrive or volumes
+  - **Test:** Enable Sysmon 9 in the lab and trigger it with a raw-read tool
+- [ ] **T1484 Domain Policy Modification**: Attacker changes GPOs or domain trust settings to spread or escalate.
+  - **Logs:** Event 5136/5137, GPO audit
+  - **Look for:** GPO edits by non-admins or outside change windows
+  - **Test:** Edit a GPO on the lab DC and alert on 5136
+- [ ] **T1480 Execution Guardrails**: Malware only runs if the target matches (domain name, region).
+  - **Logs:** Sandbox reports
+  - **Look for:** Samples that exit early in sandbox, environment checks
+  - **Test:** Note environment-keyed behavior while analyzing a sample
+- [ ] **T1211 Exploitation for Defense Evasion**: Attacker exploits a security product bug to bypass it.
+  - **Logs:** EDR health logs
+  - **Look for:** Security agent crashes or tamper alerts
+  - **Test:** Monitor EDR/agent health status in the lab and alert when it drops
+- [ ] **T1222 File and Directory Permissions Modification**: Attacker changes file permissions (icacls, chmod) to access or protect files.
+  - **Logs:** Event 4670, Sysmon 1, auditd
+  - **Look for:** icacls /grant Everyone, takeown, chmod 777 on sensitive files
+  - **Test:** Run icacls on a lab file and alert on 4670
+- [ ] **T1564 Hide Artifacts**: Attacker hides files, users or windows (hidden attributes, ADS).
+  - **Logs:** Sysmon 1/11/15 (ADS)
+  - **Look for:** attrib +h, alternate data streams, hidden users
+  - **Test:** Write an ADS in the lab and find Sysmon 15
+- [ ] **T1574 Hijack Execution Flow**: Attacker makes a legit program load their code (DLL hijacking, PATH tricks).
+  - **Logs:** Sysmon 7, Sysmon 11
+  - **Look for:** Signed apps loading DLLs from odd folders
+  - **Test:** Place a test DLL next to a lab app (Atomic T1574.002) and detect the load
+- [ ] **T1562 Impair Defenses**: Attacker disables AV, logging or firewalls.
+  - **Logs:** Defender logs (5001), Sysmon 1, Event 1102
+  - **Look for:** Defender disabled, Set-MpPreference exclusions, audit policy cleared
+  - **Test:** Add a Defender exclusion in the lab and alert on it
+- [ ] **T1070 Indicator Removal**: Attacker deletes logs, files or history to cover tracks.
+  - **Logs:** Event 1102/104, Sysmon 23/26
+  - **Look for:** wevtutil cl, cleared Security log, deleted bash history
+  - **Test:** Clear a lab event log and confirm the 1102 alert
+- [ ] **T1202 Indirect Command Execution**: Attacker runs commands via helper tools (forfiles, pcalua) to avoid cmd detection.
+  - **Logs:** Sysmon 1
+  - **Look for:** forfiles /c, pcalua.exe -a spawning processes
+  - **Test:** Run forfiles /c 'cmd /c calc' in the lab and catch it
+- [ ] **T1036 Masquerading**: Malware uses legit-looking names or paths (svch0st.exe, fake extensions).
+  - **Logs:** Sysmon 1 (image path, hashes)
+  - **Look for:** System binary names running from wrong folders, double extensions
+  - **Test:** Copy notepad.exe to Temp as svchost.exe in the lab and detect it
+- [ ] **T1556 Modify Authentication Process**: Attacker tampers with login components to capture or bypass auth.
+  - **Logs:** Sysmon 13, LSA config changes, IdP logs
+  - **Look for:** New password filters, changes to LSA packages or MFA settings
+  - **Test:** Review LSA registry keys on a lab DC and alert on changes
+- [ ] **T1578 Modify Cloud Compute Infrastructure**: Attacker creates, deletes or snapshots cloud VMs to hide or steal data.
+  - **Logs:** CloudTrail, Azure Activity Log
+  - **Look for:** Snapshots shared externally, new instances in odd regions
+  - **Test:** Create and delete a snapshot in a lab cloud account and find it in CloudTrail
+- [ ] **T1112 Modify Registry**: Attacker edits the Windows registry to hide config or disable defenses.
+  - **Logs:** Sysmon 12/13/14
+  - **Look for:** reg add to security-related keys by odd processes
+  - **Test:** Run a reg add in the lab and find Sysmon 13
+- [ ] **T1601 Modify System Image**: Attacker changes network device firmware/OS images.
+  - **Logs:** Network device logs, config backups
+  - **Look for:** Image hash or version changes on routers/switches
+  - **Test:** Compare lab device image hashes to vendor hashes
+- [ ] **T1599 Network Boundary Bridging**: Attacker bypasses network segmentation by changing routers/firewalls.
+  - **Logs:** Firewall config change logs
+  - **Look for:** New NAT or ACL rules outside change control
+  - **Test:** Change a lab firewall rule and alert on the config event
+- [ ] **T1027 Obfuscated Files or Information**: Payloads are encoded, packed or encrypted to hide them.
+  - **Logs:** PowerShell 4104, AMSI, EDR
+  - **Look for:** High-entropy scripts, -enc, packed binaries
+  - **Test:** Run an obfuscated test script in the lab and check AMSI/4104
+- [ ] **T1647 Plist File Modification**: Attacker edits macOS plist files to change app behavior.
+  - **Logs:** macOS unified logs, EDR
+  - **Look for:** Plist changes adding env vars or hiding apps
+  - **Test:** Edit a test plist on a macOS lab host and log it
+- [ ] **T1542 Pre-OS Boot**: Attacker infects firmware or bootloader to persist below the OS.
+  - **Logs:** Secure Boot/UEFI logs, firmware integrity checks
+  - **Look for:** Secure Boot disabled, bootloader changes
+  - **Test:** Check Secure Boot state on lab VMs and log any change
+- [ ] **T1055 Process Injection**: Attacker injects code into another process's memory.
+  - **Logs:** Sysmon 8 (CreateRemoteThread), Sysmon 10, EDR
+  - **Look for:** Remote threads into lsass, explorer or svchost from odd processes
+  - **Test:** Run Atomic T1055 in the lab and find Sysmon 8/10
+- [ ] **T1620 Reflective Code Loading**: Code is loaded straight into memory without touching disk.
+  - **Logs:** EDR memory scans, PowerShell 4104
+  - **Look for:** Assembly.Load in scripts, unbacked executable memory
+  - **Test:** Use Volatility malfind on a lab memory image
+- [ ] **T1207 Rogue Domain Controller**: Attacker registers a fake DC to push changes (DCShadow).
+  - **Logs:** Event 4742/5137, DC replication logs
+  - **Look for:** New DC objects or replication from non-DC hosts
+  - **Test:** Review lab DC replication events and alert on unknown sources
+- [ ] **T1014 Rootkit**: Malware hides itself at kernel or boot level.
+  - **Logs:** EDR, memory forensics
+  - **Look for:** Hidden processes/drivers seen in memory but not the OS
+  - **Test:** Compare pslist vs psscan in Volatility on a lab image
+- [ ] **T1553 Subvert Trust Controls**: Attacker bypasses code signing, Mark-of-the-Web or SIP checks.
+  - **Logs:** Sysmon 1/13, Event 4657
+  - **Look for:** Root certs added, MOTW stripped, unsigned code running as trusted
+  - **Test:** Add a test root cert in the lab and alert on it
+- [ ] **T1218 System Binary Proxy Execution**: Attacker runs code through signed Windows binaries (rundll32, mshta, regsvr32).
+  - **Logs:** Sysmon 1/3
+  - **Look for:** mshta/regsvr32/rundll32 with URLs or odd DLL paths
+  - **Test:** Run Atomic T1218.005 (mshta) in the lab and catch it
+- [ ] **T1216 System Script Proxy Execution**: Attacker runs code through signed Microsoft scripts (PubPrn.vbs).
+  - **Logs:** Sysmon 1
+  - **Look for:** cscript/wscript running signed system scripts with odd args
+  - **Test:** Run the Atomic T1216 test in the lab and detect it
+- [ ] **T1221 Template Injection**: Office doc pulls a malicious remote template when opened.
+  - **Logs:** Proxy, Sysmon 3
+  - **Look for:** Office apps fetching .dotm templates from the internet
+  - **Test:** Open a doc with a remote template URL in the lab and catch the request
+- [ ] **T1205 Traffic Signaling**: Hidden trigger (port knocking, magic packet) opens a backdoor.
+  - **Logs:** Firewall, Zeek, netflow
+  - **Look for:** Odd sequences of connection attempts before a port opens
+  - **Test:** Review Zeek conn logs for repeated short attempts in a lab capture
+- [ ] **T1127 Trusted Developer Utilities Proxy Execution**: Attacker runs code through dev tools like MSBuild or dnx.
+  - **Logs:** Sysmon 1
+  - **Look for:** msbuild.exe running from user folders or with inline tasks
+  - **Test:** Run a benign MSBuild inline task in the lab and alert
+- [ ] **T1535 Unused/Unsupported Cloud Regions**: Attacker spins up resources in cloud regions you never use.
+  - **Logs:** CloudTrail, Azure Activity Log
+  - **Look for:** Any activity in regions outside your baseline
+  - **Test:** Launch a test resource in an unused lab region and alert
+- [ ] **T1550 Use Alternate Authentication Material**: Attacker uses hashes, tickets or tokens instead of passwords (pass-the-hash).
+  - **Logs:** Events 4624 (logon type 9), 4768/4769
+  - **Look for:** NTLM logons from odd hosts, Kerberos anomalies
+  - **Test:** Run Atomic T1550.002 in an isolated AD lab and review 4624
+- [ ] **T1078 Valid Accounts**: Attacker logs in with real stolen credentials.
+  - **Logs:** Auth logs (4624/4625), Entra ID / IdP sign-ins
+  - **Look for:** Logins from new hosts or locations, dormant accounts waking up
+  - **Test:** Log in to a lab VM with a dormant test account and confirm the alert
+- [ ] **T1497 Virtualization/Sandbox Evasion**: Malware checks if it's in a VM or sandbox and hides behavior.
+  - **Logs:** Sandbox reports
+  - **Look for:** VM artifact checks, long sleeps
+  - **Test:** Note VM checks in a sample's behavior report
+- [ ] **T1600 Weaken Encryption**: Attacker lowers encryption strength on network devices.
+  - **Logs:** Network device config logs
+  - **Look for:** Cipher downgrades or disabled encryption in configs
+  - **Test:** Diff lab device configs and alert on crypto changes
+- [ ] **T1220 XSL Script Processing**: Attacker runs scripts embedded in XSL files (wmic /format, msxsl).
+  - **Logs:** Sysmon 1/3
+  - **Look for:** wmic with /format:URL, msxsl.exe execution
+  - **Test:** Run the Atomic T1220 test in the lab and catch it
+
+## Credential Access
+
+- [ ] **T1557 Adversary-in-the-Middle**: Attacker sits between hosts to capture traffic or creds (LLMNR poisoning, ARP spoofing).
+  - **Logs:** Zeek, IDS, Event 4624
+  - **Look for:** LLMNR/NBT-NS responses from odd hosts, ARP changes
+  - **Test:** Run Responder in an isolated lab and detect the poisoned responses
+- [ ] **T1110 Brute Force**: Repeated password guessing, spraying or cracking.
+  - **Logs:** Events 4625/4771, IdP sign-in logs
+  - **Look for:** Many failures across accounts from one source
+  - **Test:** Generate failed logins with Hydra in the lab and trigger the threshold rule
+- [ ] **T1555 Credentials from Password Stores**: Attacker pulls saved passwords from browsers, vaults or keychains.
+  - **Logs:** Sysmon 10/11, EDR
+  - **Look for:** Non-browser processes reading browser Login Data files
+  - **Test:** Run Atomic T1555.003 in the lab and detect file access
+- [ ] **T1212 Exploitation for Credential Access**: Attacker exploits a bug to grab credentials.
+  - **Logs:** EDR, auth logs
+  - **Look for:** Exploit artifacts followed by credential use
+  - **Test:** Review lab EDR alerts after a vulnerable-service exploit
+- [ ] **T1187 Forced Authentication**: Attacker forces a host to authenticate to them (SMB/WebDAV) to capture hashes.
+  - **Logs:** Firewall, Zeek SMB logs
+  - **Look for:** Outbound SMB (445) to the internet or odd internal hosts
+  - **Test:** Open a file with a UNC link to a lab listener and catch the SMB traffic
+- [ ] **T1606 Forge Web Credentials**: Attacker forges SAML tokens or web cookies (Golden SAML).
+  - **Logs:** IdP / ADFS logs, cloud sign-ins
+  - **Look for:** Tokens without matching IdP login events
+  - **Test:** Compare lab IdP logs to app sign-ins for mismatches
+- [ ] **T1056 Input Capture**: Keylogging or fake prompts to capture what users type.
+  - **Logs:** EDR, Sysmon 1
+  - **Look for:** Keyboard hook APIs, fake credential prompts
+  - **Test:** Run a benign keylogger test in FlareVM and review EDR
+- [ ] **T1556 Modify Authentication Process**: Attacker tampers with login components to capture or bypass auth.
+  - **Logs:** Sysmon 13, LSA config changes, IdP logs
+  - **Look for:** New password filters, changes to LSA packages or MFA settings
+  - **Test:** Review LSA registry keys on a lab DC and alert on changes
+- [ ] **T1111 Multi-Factor Authentication Interception**: Attacker steals MFA codes (smart card, OTP, SIM swap).
+  - **Logs:** IdP logs
+  - **Look for:** MFA success from new device right after a phishing click
+  - **Test:** Review lab IdP logs for MFA from unknown devices
+- [ ] **T1621 Multi-Factor Authentication Request Generation**: MFA fatigue: spamming push prompts until a user approves.
+  - **Logs:** IdP / Entra ID sign-in logs
+  - **Look for:** Many MFA pushes to one user in a short time
+  - **Test:** Trigger several MFA pushes on a test account and alert on the count
+- [ ] **T1040 Network Sniffing**: Attacker captures network traffic to grab creds or data.
+  - **Logs:** EDR, Sysmon 1
+  - **Look for:** tcpdump, Wireshark or promiscuous mode on non-admin hosts
+  - **Test:** Run tcpdump on a lab host and detect the process
+- [ ] **T1003 OS Credential Dumping**: Attacker dumps password hashes/secrets (LSASS, SAM, NTDS).
+  - **Logs:** Sysmon 10 (lsass access), Event 4656
+  - **Look for:** Processes opening lsass.exe, ntdsutil, reg save HKLM\SAM
+  - **Test:** Run Atomic T1003.001 in an isolated lab and catch Sysmon 10
+- [ ] **T1528 Steal Application Access Token**: Attacker steals OAuth tokens via malicious app consent.
+  - **Logs:** Entra ID / Google Workspace audit logs
+  - **Look for:** New OAuth app consents with broad scopes
+  - **Test:** Consent a test app in a lab tenant and alert on it
+- [ ] **T1558 Steal or Forge Kerberos Tickets**: Kerberoasting, Golden/Silver tickets, AS-REP roasting.
+  - **Logs:** Events 4768/4769
+  - **Look for:** Many RC4 service ticket requests, tickets with odd lifetimes
+  - **Test:** Run Atomic T1558.003 (Kerberoast) in the AD lab and detect 4769 spikes
+- [ ] **T1539 Steal Web Session Cookie**: Attacker steals browser session cookies to bypass login and MFA.
+  - **Logs:** EDR, IdP logs
+  - **Look for:** Session reuse from a new IP or device
+  - **Test:** Replay a lab session cookie from another IP and check sign-in logs
+- [ ] **T1552 Unsecured Credentials**: Attacker finds passwords in files, scripts, registry or cloud metadata.
+  - **Logs:** Sysmon 1, EDR, cloud logs
+  - **Look for:** findstr /si password, access to the cloud metadata IP 169.254.169.254
+  - **Test:** Run findstr for 'password' in the lab and alert
+
+## Discovery
+
+- [ ] **T1087 Account Discovery**: Attacker lists local, domain or cloud accounts.
+  - **Logs:** Sysmon 1, Event 4798/4799
+  - **Look for:** net user, net group, Get-ADUser bursts
+  - **Test:** Run net user /domain in the lab and detect it
+- [ ] **T1010 Application Window Discovery**: Attacker lists open windows to see what the user is running.
+  - **Logs:** EDR API telemetry
+  - **Look for:** Unusual processes calling window-enumeration APIs
+  - **Test:** Review EDR telemetry for a lab sample doing this
+- [ ] **T1217 Browser Bookmark Discovery**: Attacker reads browser bookmarks/history to find targets.
+  - **Logs:** Sysmon 11/EDR file access
+  - **Look for:** Non-browser processes reading bookmark files
+  - **Test:** Read a lab browser's Bookmarks file with a script and detect it
+- [ ] **T1580 Cloud Infrastructure Discovery**: Attacker enumerates cloud VMs, storage and networks.
+  - **Logs:** CloudTrail, Azure Activity Log
+  - **Look for:** Bursts of Describe*/List* API calls
+  - **Test:** Run aws ec2 describe-instances in a lab account and find it
+- [ ] **T1538 Cloud Service Dashboard**: Attacker uses the cloud web console to look around.
+  - **Logs:** Cloud console sign-in logs
+  - **Look for:** Console logins by accounts that normally use APIs only
+  - **Test:** Log in to a lab console and review the sign-in event
+- [ ] **T1526 Cloud Service Discovery**: Attacker lists which cloud services you use.
+  - **Logs:** CloudTrail, Azure Activity Log
+  - **Look for:** Broad enumeration across many services
+  - **Test:** Run Stratus Red Team discovery tests in a lab account
+- [ ] **T1619 Cloud Storage Object Discovery**: Attacker lists buckets and objects in cloud storage.
+  - **Logs:** S3/Blob data-access logs
+  - **Look for:** ListBucket/ListObjects bursts by unusual identities
+  - **Test:** List a lab bucket and find it in CloudTrail data events
+- [ ] **T1613 Container and Resource Discovery**: Attacker lists containers, pods and cluster resources.
+  - **Logs:** Kubernetes audit logs
+  - **Look for:** kubectl get pods/secrets from unusual accounts
+  - **Test:** Run kubectl get all in a lab cluster and find it in the audit log
+- [ ] **T1622 Debugger Evasion**: Malware checks for debuggers and changes behavior to avoid analysis.
+  - **Logs:** Sandbox / malware analysis reports
+  - **Look for:** IsDebuggerPresent and timing checks in sample analysis
+  - **Test:** Analyze a sample in FlareVM and note anti-debug checks
+- [ ] **T1482 Domain Trust Discovery**: Attacker maps AD domain trusts.
+  - **Logs:** Sysmon 1, LDAP logs
+  - **Look for:** nltest /domain_trusts, Get-ADTrust
+  - **Test:** Run nltest /domain_trusts in the lab and alert
+- [ ] **T1083 File and Directory Discovery**: Attacker browses files and folders looking for valuable data.
+  - **Logs:** Sysmon 1, file audit 4663
+  - **Look for:** dir /s, tree, find / -name on many paths
+  - **Test:** Run dir /s on a lab share and detect the burst
+- [ ] **T1615 Group Policy Discovery**: Attacker reads GPOs to understand security settings.
+  - **Logs:** Sysmon 1, LDAP logs
+  - **Look for:** gpresult /r, Get-GPO from non-admin hosts
+  - **Test:** Run gpresult /r in the lab and detect it
+- [ ] **T1046 Network Service Discovery**: Attacker scans internal hosts for open ports and services.
+  - **Logs:** Zeek, IDS, firewall
+  - **Look for:** One internal host touching many ports/hosts
+  - **Test:** Run nmap from a lab VM against the subnet and trigger the scan rule
+- [ ] **T1135 Network Share Discovery**: Attacker lists shared folders on the network.
+  - **Logs:** Event 5140, Sysmon 1
+  - **Look for:** net view, net share bursts
+  - **Test:** Run net view in the lab and detect it
+- [ ] **T1040 Network Sniffing**: Attacker captures network traffic to grab creds or data.
+  - **Logs:** EDR, Sysmon 1
+  - **Look for:** tcpdump, Wireshark or promiscuous mode on non-admin hosts
+  - **Test:** Run tcpdump on a lab host and detect the process
+- [ ] **T1201 Password Policy Discovery**: Attacker checks password rules to tune brute force.
+  - **Logs:** Sysmon 1
+  - **Look for:** net accounts, Get-ADDefaultDomainPasswordPolicy
+  - **Test:** Run net accounts in the lab and detect it
+- [ ] **T1120 Peripheral Device Discovery**: Attacker lists connected devices (USB, cameras, printers).
+  - **Logs:** EDR, Sysmon 1
+  - **Look for:** fsutil fsinfo drives, device enumeration
+  - **Test:** Run fsutil fsinfo drives in the lab and detect it
+- [ ] **T1069 Permission Groups Discovery**: Attacker lists groups and who has admin rights.
+  - **Logs:** Sysmon 1, Event 4799
+  - **Look for:** net localgroup administrators, net group 'Domain Admins'
+  - **Test:** Run net group 'Domain Admins' /domain in the lab and alert
+- [ ] **T1057 Process Discovery**: Attacker lists running processes (often to spot security tools).
+  - **Logs:** Sysmon 1
+  - **Look for:** tasklist, Get-Process, ps run by unusual parents
+  - **Test:** Run tasklist from a script in the lab and detect it
+- [ ] **T1012 Query Registry**: Attacker reads registry keys for system or software info.
+  - **Logs:** Sysmon 1
+  - **Look for:** reg query on security or software keys
+  - **Test:** Run reg query in the lab and detect it
+- [ ] **T1018 Remote System Discovery**: Attacker finds other hosts on the network.
+  - **Logs:** Sysmon 1, Zeek
+  - **Look for:** net view, ping sweeps, nltest /dclist
+  - **Test:** Run a ping sweep from a lab VM and detect it
+- [ ] **T1518 Software Discovery**: Attacker lists installed software and security tools.
+  - **Logs:** Sysmon 1
+  - **Look for:** wmic product get, queries for AV/EDR names
+  - **Test:** Run wmic product get name in the lab and detect it
+- [ ] **T1082 System Information Discovery**: Attacker collects OS version, hostname and hardware info.
+  - **Logs:** Sysmon 1
+  - **Look for:** systeminfo, hostname, uname -a
+  - **Test:** Run systeminfo in the lab and detect it
+- [ ] **T1614 System Location Discovery**: Attacker checks language or region to target or skip a host.
+  - **Logs:** Sysmon 1, EDR
+  - **Look for:** Locale and keyboard layout queries
+  - **Test:** Note locale checks while analyzing a lab sample
+- [ ] **T1016 System Network Configuration Discovery**: Attacker reads IP config, routes and ARP tables.
+  - **Logs:** Sysmon 1
+  - **Look for:** ipconfig /all, route print, arp -a
+  - **Test:** Run ipconfig /all from a script in the lab and detect it
+- [ ] **T1049 System Network Connections Discovery**: Attacker lists active network connections.
+  - **Logs:** Sysmon 1
+  - **Look for:** netstat -ano, Get-NetTCPConnection
+  - **Test:** Run netstat -ano in the lab and detect it
+- [ ] **T1033 System Owner/User Discovery**: Attacker checks who is logged in.
+  - **Logs:** Sysmon 1
+  - **Look for:** whoami, query user, quser
+  - **Test:** Run whoami /all in the lab and detect it
+- [ ] **T1007 System Service Discovery**: Attacker lists services running on the host.
+  - **Logs:** Sysmon 1
+  - **Look for:** sc query, net start, Get-Service
+  - **Test:** Run sc query in the lab and detect it
+- [ ] **T1124 System Time Discovery**: Attacker checks system time or time zone.
+  - **Logs:** Sysmon 1
+  - **Look for:** net time, w32tm /tz
+  - **Test:** Run net time in the lab and detect it
+- [ ] **T1497 Virtualization/Sandbox Evasion**: Malware checks if it's in a VM or sandbox and hides behavior.
+  - **Logs:** Sandbox reports
+  - **Look for:** VM artifact checks, long sleeps
+  - **Test:** Note VM checks in a sample's behavior report
+
+## Lateral Movement
+
+- [ ] **T1210 Exploitation of Remote Services**: Attacker exploits a network service bug to move between hosts (e.g. EternalBlue).
+  - **Logs:** IDS, Zeek, EDR
+  - **Look for:** Exploit signatures in SMB/RDP traffic, services crashing
+  - **Test:** Replay a lab exploit PCAP through Suricata and confirm the alert
+- [ ] **T1534 Internal Spearphishing**: Attacker phishes coworkers from a compromised internal account.
+  - **Logs:** Mail logs
+  - **Look for:** Internal mail with new links or attachments from one account to many
+  - **Test:** Send a test phish between two lab mailboxes and review the logs
+- [ ] **T1570 Lateral Tool Transfer**: Attacker copies tools between internal hosts.
+  - **Logs:** Event 5145, Sysmon 11, Zeek SMB
+  - **Look for:** Executables written to admin$ or C$ shares
+  - **Test:** Copy an exe to a lab host's C$ share and alert on 5145
+- [ ] **T1563 Remote Service Session Hijacking**: Attacker takes over an existing RDP or SSH session.
+  - **Logs:** Event 4778/4779, Sysmon 1
+  - **Look for:** tscon.exe use, sessions reconnecting from new hosts
+  - **Test:** Run tscon in the lab and detect it
+- [ ] **T1021 Remote Services**: Attacker logs in remotely via RDP, SMB, WinRM or SSH.
+  - **Logs:** Events 4624 (type 3/10), 4648
+  - **Look for:** Admin logins between workstations, new RDP pairs
+  - **Test:** RDP between two lab VMs and build a workstation-to-workstation alert
+- [ ] **T1091 Replication Through Removable Media**: Malware spreads via USB drives (autorun or user click).
+  - **Logs:** USB logs, Sysmon process events
+  - **Look for:** Executables run from removable drive letters
+  - **Test:** Run a harmless exe from a USB in the lab and detect execution from E:\
+- [ ] **T1072 Software Deployment Tools**: Attacker abuses SCCM, PDQ, Intune etc. to push code to many hosts.
+  - **Logs:** Deployment tool logs, EDR
+  - **Look for:** Unscheduled deployments, new packages by unusual admins
+  - **Test:** Push a test package with a lab deployment tool and log the event
+- [ ] **T1080 Taint Shared Content**: Attacker plants malicious files on shared drives for others to run.
+  - **Logs:** Event 5145, Sysmon 11
+  - **Look for:** New executables or LNK files on shares
+  - **Test:** Drop a test LNK on a lab share and alert
+- [ ] **T1550 Use Alternate Authentication Material**: Attacker uses hashes, tickets or tokens instead of passwords (pass-the-hash).
+  - **Logs:** Events 4624 (logon type 9), 4768/4769
+  - **Look for:** NTLM logons from odd hosts, Kerberos anomalies
+  - **Test:** Run Atomic T1550.002 in an isolated AD lab and review 4624
+
+## Collection
+
+- [ ] **T1557 Adversary-in-the-Middle**: Attacker sits between hosts to capture traffic or creds (LLMNR poisoning, ARP spoofing).
+  - **Logs:** Zeek, IDS, Event 4624
+  - **Look for:** LLMNR/NBT-NS responses from odd hosts, ARP changes
+  - **Test:** Run Responder in an isolated lab and detect the poisoned responses
+- [ ] **T1560 Archive Collected Data**: Attacker zips or encrypts data before stealing it.
+  - **Logs:** Sysmon 1/11
+  - **Look for:** 7z/rar/zip with passwords on large data sets, archives in Temp
+  - **Test:** Run 7z a -p on a lab folder and detect it
+- [ ] **T1123 Audio Capture**: Attacker records from the microphone.
+  - **Logs:** EDR
+  - **Look for:** Unusual processes accessing audio devices
+  - **Test:** Review lab EDR device-access events
+- [ ] **T1119 Automated Collection**: Scripts automatically gather files matching patterns.
+  - **Logs:** Sysmon 1, file audit
+  - **Look for:** Scripts copying many docs to one folder
+  - **Test:** Run a lab script copying *.docx to Temp and detect it
+- [ ] **T1185 Browser Session Hijacking**: Attacker injects into the browser to act within the user's sessions.
+  - **Logs:** EDR, Sysmon 8/10
+  - **Look for:** Processes injecting into browser processes
+  - **Test:** Review Sysmon 10 for access to browser processes in the lab
+- [ ] **T1115 Clipboard Data**: Attacker reads the clipboard for passwords or crypto addresses.
+  - **Logs:** EDR, PowerShell 4104
+  - **Look for:** Get-Clipboard in scripts
+  - **Test:** Run Get-Clipboard from a script in the lab and detect it
+- [ ] **T1530 Data from Cloud Storage Object**: Attacker downloads data from cloud buckets or blobs.
+  - **Logs:** S3/Blob data-access logs
+  - **Look for:** Large GetObject volumes by unusual identities
+  - **Test:** Download from a lab bucket and alert on the volume
+- [ ] **T1602 Data from Configuration Repository**: Attacker pulls device configs via SNMP or config management.
+  - **Logs:** Network device and SNMP logs
+  - **Look for:** SNMP walks from unknown hosts
+  - **Test:** Run snmpwalk against a lab device and detect it
+- [ ] **T1213 Data from Information Repositories**: Attacker mines SharePoint, Confluence, wikis or code repos.
+  - **Logs:** SharePoint/Confluence audit logs
+  - **Look for:** One user downloading far more pages than usual
+  - **Test:** Bulk-download in a lab wiki and alert on volume
+- [ ] **T1005 Data from Local System**: Attacker collects files from the local disk.
+  - **Logs:** Sysmon 11, file audit 4663
+  - **Look for:** Mass reads of user document folders
+  - **Test:** Run a lab script reading many docs and detect it
+- [ ] **T1039 Data from Network Shared Drive**: Attacker collects files from network shares.
+  - **Logs:** Event 5145
+  - **Look for:** One account reading huge numbers of share files
+  - **Test:** Bulk-copy from a lab share and alert on 5145 volume
+- [ ] **T1025 Data from Removable Media**: Attacker collects files from USB drives.
+  - **Logs:** Sysmon 11, EDR
+  - **Look for:** Mass copy from removable drives
+  - **Test:** Copy files off a USB in the lab and detect it
+- [ ] **T1074 Data Staged**: Attacker gathers stolen data in one place before exfil.
+  - **Logs:** Sysmon 11
+  - **Look for:** Large archives or file piles in Temp, Recycle Bin or public folders
+  - **Test:** Stage files in a lab Temp folder and alert
+- [ ] **T1114 Email Collection**: Attacker reads mailboxes or sets forwarding rules.
+  - **Logs:** Exchange/M365 audit logs
+  - **Look for:** New inbox forwarding rules, mailbox export
+  - **Test:** Create a forwarding rule in a lab mailbox and alert
+- [ ] **T1056 Input Capture**: Keylogging or fake prompts to capture what users type.
+  - **Logs:** EDR, Sysmon 1
+  - **Look for:** Keyboard hook APIs, fake credential prompts
+  - **Test:** Run a benign keylogger test in FlareVM and review EDR
+- [ ] **T1113 Screen Capture**: Attacker takes screenshots of the user's desktop.
+  - **Logs:** EDR, PowerShell 4104
+  - **Look for:** Screenshot APIs from unusual processes
+  - **Test:** Run a screenshot script in the lab and detect it
+- [ ] **T1125 Video Capture**: Attacker records from the webcam.
+  - **Logs:** EDR
+  - **Look for:** Unusual processes accessing the camera
+  - **Test:** Review lab EDR camera-access events
+
+## Command and Control
+
+- [ ] **T1071 Application Layer Protocol**: C2 traffic hidden in normal protocols (HTTP, DNS, SMTP).
+  - **Logs:** Proxy, DNS, Zeek
+  - **Look for:** Beaconing at regular intervals, odd user-agents, long DNS queries
+  - **Test:** Run RITA on lab Zeek logs to spot beacons
+- [ ] **T1092 Communication Through Removable Media**: C2 commands passed via USB on air-gapped systems.
+  - **Logs:** USB logs, Sysmon 11
+  - **Look for:** Repeated file writes to removable media
+  - **Test:** Review USB file activity in the lab
+- [ ] **T1132 Data Encoding**: C2 data encoded (base64 etc.) to blend in.
+  - **Logs:** Proxy, Zeek
+  - **Look for:** Base64 blobs in URLs or headers
+  - **Test:** Inspect lab PCAPs for encoded HTTP parameters
+- [ ] **T1001 Data Obfuscation**: C2 data hidden with junk, steganography or protocol mimicry.
+  - **Logs:** Proxy, IDS
+  - **Look for:** Traffic that looks like one protocol but behaves like another
+  - **Test:** Compare a lab C2 PCAP against normal HTTP
+- [ ] **T1568 Dynamic Resolution**: Malware finds C2 via changing domains (DGA, fast flux).
+  - **Logs:** DNS logs
+  - **Look for:** Many NXDOMAIN responses, random-looking domains
+  - **Test:** Check lab DNS logs for high NXDOMAIN rates
+- [ ] **T1573 Encrypted Channel**: C2 traffic encrypted with custom or standard crypto.
+  - **Logs:** Zeek SSL/JA3, proxy
+  - **Look for:** Rare JA3 fingerprints, self-signed certs
+  - **Test:** Collect JA3 hashes from lab traffic and flag rare ones
+- [ ] **T1008 Fallback Channels**: Malware switches to backup C2 when the main one fails.
+  - **Logs:** Proxy, DNS, firewall
+  - **Look for:** Same host trying several C2 destinations in sequence
+  - **Test:** Review lab sample network logs for fallback attempts
+- [ ] **T1105 Ingress Tool Transfer**: Attacker downloads tools onto a compromised host.
+  - **Logs:** Sysmon 1/3/11, proxy
+  - **Look for:** certutil -urlcache, curl/wget/IWR downloading executables
+  - **Test:** Run certutil -urlcache -f on a benign file in the lab and alert
+- [ ] **T1104 Multi-Stage Channels**: Different C2 servers for each attack stage.
+  - **Logs:** Proxy, DNS
+  - **Look for:** New outbound destinations after first-stage callback
+  - **Test:** Map destinations over time in a lab sample's PCAP
+- [ ] **T1095 Non-Application Layer Protocol**: C2 over ICMP, raw TCP/UDP or other non-app protocols.
+  - **Logs:** Zeek, firewall
+  - **Look for:** Large or frequent ICMP payloads, raw sockets
+  - **Test:** Look for oversized ICMP in lab Zeek logs
+- [ ] **T1571 Non-Standard Port**: C2 using unusual ports (HTTP on 8088, etc.).
+  - **Logs:** Firewall, Zeek
+  - **Look for:** Known protocols on uncommon ports
+  - **Test:** Run a web server on an odd port in the lab and detect it
+- [ ] **T1572 Protocol Tunneling**: C2 tunneled inside another protocol (SSH, DNS tunneling).
+  - **Logs:** Zeek, DNS logs
+  - **Look for:** Long or high-volume TXT queries, SSH to rare hosts
+  - **Test:** Review DNS query length stats in lab logs
+- [ ] **T1090 Proxy**: C2 routed through proxies, Tor or internal pivots.
+  - **Logs:** Proxy, firewall, Zeek
+  - **Look for:** Tor exit IPs, internal hosts relaying traffic
+  - **Test:** Check lab traffic against a Tor exit node list
+- [ ] **T1219 Remote Access Software**: Attacker uses AnyDesk, TeamViewer, etc. for access.
+  - **Logs:** Sysmon 1/3, DNS
+  - **Look for:** Unapproved remote tools running or resolving their domains
+  - **Test:** Install a remote tool on a lab VM and detect the process and DNS
+- [ ] **T1205 Traffic Signaling**: Hidden trigger (port knocking, magic packet) opens a backdoor.
+  - **Logs:** Firewall, Zeek, netflow
+  - **Look for:** Odd sequences of connection attempts before a port opens
+  - **Test:** Review Zeek conn logs for repeated short attempts in a lab capture
+- [ ] **T1102 Web Service**: C2 through legit services (Discord, Telegram, GitHub, Pastebin).
+  - **Logs:** Proxy, DNS
+  - **Look for:** Non-browser processes talking to these services
+  - **Test:** Detect powershell.exe connecting to pastebin.com in a lab test
+
+## Exfiltration
+
+- [ ] **T1020 Automated Exfiltration**: Scripts automatically send collected data out.
+  - **Logs:** Proxy, netflow
+  - **Look for:** Regular outbound uploads from the same host
+  - **Test:** Review lab netflow for periodic uploads
+- [ ] **T1030 Data Transfer Size Limits**: Data sent out in small chunks to avoid volume alerts.
+  - **Logs:** Proxy, netflow
+  - **Look for:** Many same-size uploads to one destination
+  - **Test:** Chart upload sizes in lab proxy logs
+- [ ] **T1048 Exfiltration Over Alternative Protocol**: Data stolen over FTP, DNS, SMTP or other non-C2 protocols.
+  - **Logs:** Firewall, Zeek, DNS
+  - **Look for:** Outbound FTP or large DNS volumes
+  - **Test:** Send a file over FTP from a lab VM and alert
+- [ ] **T1041 Exfiltration Over C2 Channel**: Data stolen over the existing C2 connection.
+  - **Logs:** Proxy, Zeek
+  - **Look for:** C2 sessions with large outbound bytes
+  - **Test:** Compare outbound vs inbound bytes per session in lab logs
+- [ ] **T1011 Exfiltration Over Other Network Medium**: Data stolen via Wi-Fi, Bluetooth or cellular, bypassing the main network.
+  - **Logs:** EDR, wireless logs
+  - **Look for:** New network adapters or hotspots on hosts
+  - **Test:** Review lab host adapter changes
+- [ ] **T1052 Exfiltration Over Physical Medium**: Data copied to USB or other physical media.
+  - **Logs:** USB logs, Sysmon 11, DLP
+  - **Look for:** Large copies to removable drives
+  - **Test:** Copy a folder to USB in the lab and alert on volume
+- [ ] **T1567 Exfiltration Over Web Service**: Data uploaded to cloud storage or code repos (Mega, Dropbox, GitHub).
+  - **Logs:** Proxy, DNS, CASB
+  - **Look for:** Large uploads to file-sharing sites, rclone use
+  - **Test:** Run rclone to a lab cloud bucket and detect it
+- [ ] **T1029 Scheduled Transfer**: Exfiltration set to run at specific times.
+  - **Logs:** Proxy, netflow
+  - **Look for:** Uploads at the same time every day
+  - **Test:** Review lab upload timestamps for patterns
+- [ ] **T1537 Transfer Data to Cloud Account**: Attacker copies data to another cloud account they control.
+  - **Logs:** CloudTrail, Azure Activity Log
+  - **Look for:** Snapshots or buckets shared with external accounts
+  - **Test:** Share a lab snapshot with another account and alert
+
+## Impact
+
+- [ ] **T1531 Account Access Removal**: Attacker locks users out by deleting accounts or changing passwords.
+  - **Logs:** Events 4723/4724/4726
+  - **Look for:** Mass password resets or deletions
+  - **Test:** Reset several lab passwords quickly and trigger the rule
+- [ ] **T1485 Data Destruction**: Attacker deletes data to disrupt operations.
+  - **Logs:** Sysmon 23/26, file audit
+  - **Look for:** Mass deletions, sdelete or cipher /w use
+  - **Test:** Delete many test files in the lab and alert on volume
+- [ ] **T1486 Data Encrypted for Impact**: Ransomware encrypts files and demands payment.
+  - **Logs:** Sysmon 11, EDR
+  - **Look for:** Mass file renames with new extensions, ransom notes
+  - **Test:** Use a ransomware simulator in an isolated lab and detect mass renames
+- [ ] **T1565 Data Manipulation**: Attacker quietly changes data to influence outcomes.
+  - **Logs:** File integrity monitoring, DB audit
+  - **Look for:** Unexpected changes to critical files or records
+  - **Test:** Edit a monitored lab file and confirm FIM alerts
+- [ ] **T1491 Defacement**: Attacker changes website or desktop content.
+  - **Logs:** Web server logs, FIM
+  - **Look for:** Changes to web root files
+  - **Test:** Modify a lab web page and confirm FIM alerts
+- [ ] **T1561 Disk Wipe**: Attacker wipes disks or the MBR to destroy systems.
+  - **Logs:** EDR, Sysmon 9
+  - **Look for:** Raw disk writes, MBR changes
+  - **Test:** Review lab EDR for raw disk access alerts
+- [ ] **T1499 Endpoint Denial of Service**: Attacker overloads a host or service to take it down.
+  - **Logs:** Server performance and app logs
+  - **Look for:** Resource exhaustion, request floods to one service
+  - **Test:** Load-test a lab web app and watch the alerts
+- [ ] **T1495 Firmware Corruption**: Attacker damages firmware to brick devices.
+  - **Logs:** Firmware integrity checks
+  - **Look for:** Firmware hash changes or failed boots
+  - **Test:** Track firmware versions on lab devices
+- [ ] **T1490 Inhibit System Recovery**: Attacker deletes backups and shadow copies before ransomware.
+  - **Logs:** Sysmon 1
+  - **Look for:** vssadmin delete shadows, wbadmin delete, bcdedit recoveryenabled no
+  - **Test:** Run vssadmin list shadows in the lab and alert on the delete pattern
+- [ ] **T1498 Network Denial of Service**: Attacker floods network bandwidth to cause outages.
+  - **Logs:** Netflow, firewall, ISP alerts
+  - **Look for:** Traffic volume spikes
+  - **Test:** Review lab netflow baselines and spike alerts
+- [ ] **T1496 Resource Hijacking**: Attacker uses your systems for crypto-mining.
+  - **Logs:** EDR, performance metrics, DNS
+  - **Look for:** High CPU, xmrig processes, mining pool domains
+  - **Test:** Detect a mining-pool DNS lookup from a lab VM
+- [ ] **T1489 Service Stop**: Attacker stops services (DBs, backups, AV) before impact.
+  - **Logs:** Event 7036/7040, Sysmon 1
+  - **Look for:** net stop or sc stop on security or backup services
+  - **Test:** Stop a test service in the lab and alert
+- [ ] **T1529 System Shutdown/Reboot**: Attacker shuts down or reboots systems to disrupt.
+  - **Logs:** Events 1074/6006
+  - **Look for:** Unexpected shutdowns, shutdown /r /t 0 from scripts
+  - **Test:** Run shutdown /a after scheduling one in the lab and log it

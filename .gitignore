@@ -36,3 +36,8 @@ Desktop.ini
 .vscode/
 .ipynb_checkpoints/
 __pycache__/
+
+# Screen recordings (too large for GitHub)
+*.mp4
+*.mov
+*.mkv

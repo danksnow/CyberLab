@@ -14,6 +14,7 @@
 - **Automation / AI:** n8n, Jupyter, scikit-learn, LLM APIs
 
 ## Folders
+- `detections/attack-coverage.md`: MITRE ATT&CK detection coverage checklist (222 techniques)
 - `detections/sigma/`: Sigma rules
 - `detections/yara/`: YARA rules
 - `scripts/`: helper scripts
